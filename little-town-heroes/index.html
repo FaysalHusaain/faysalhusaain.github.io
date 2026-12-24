@@ -19,7 +19,7 @@ html,body,#canvas{margin:0;padding:0;border:0;width:100%;height:100%;overflow:hi
 <script>
 const cfg={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":8114268,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4},engine=new Engine(cfg),L=document.getElementById('load'),M=document.getElementById('msg'),B=document.querySelector('#bar i');
 const missing=Engine.getMissingFeatures({threads:false});
-if(missing.length)M.textContent='This browser is too old for the game. Please update it.';
+if(missing.length)M.innerHTML='This browser cannot show 3D games.<br>Please open this link in Chrome or Safari.<br><small style="font-weight:400">'+missing.join(', ')+'</small>';
 else engine.startGame({onProgress(a,b){if(b>0)B.style.width=Math.min(100,a/b*100)+'%'}}).then(()=>L.remove(),e=>{M.textContent='The game could not start: '+(e.message||e)});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 </script></body></html>
