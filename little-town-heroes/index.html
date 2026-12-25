@@ -29,17 +29,25 @@ html,body,#canvas{margin:0;padding:0;border:0;width:100%;height:100%;overflow:hi
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh"><div><h2 id="sh">Make it full screen</h2><p id="hint"></p><div id="steps"></div><button id="ok">Close</button></div></div><div id="point" aria-hidden="true"><svg viewBox="0 0 48 60"><path d="M24 4v46M7 34l17 18 17-18" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 4v46M7 34l17 18 17-18" fill="none" stroke="#0071e3" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <script src="index.js"></script>
 <script>
-// stop all sound when the tab is hidden or the phone is locked, and bring it back afterwards
+// sound. On an iPhone the voices must also be heard when the silent switch is on, like a video
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 for(const n of['AudioContext','webkitAudioContext'])if(window[n]){const C=window[n];window[n]=class extends C{constructor(...a){super(...a);(window.townAudio=window.townAudio||[]).push(this)}}}
-document.addEventListener('visibilitychange',()=>{(window.townAudio||[]).forEach(c=>document.hidden?c.suspend():c.resume());if(document.hidden&&window.townDown)townDown('*')});
+let away=false;const quietly=p=>p&&p.catch&&p.catch(()=>{}),each=f=>(window.townAudio||[]).forEach(c=>{if(c.state!=='closed')f(c)});
+// stop all sound when the tab is hidden or the phone is locked, and bring it back afterwards
+document.addEventListener('visibilitychange',()=>{if(document.hidden){away=true;each(c=>quietly(c.suspend()));if(window.townDown)townDown('*')}else each(c=>quietly(c.resume()))});
+addEventListener('pageshow',()=>each(c=>quietly(c.resume())));
+// phones only start sound again on a touch: after a call, a lock or an alarm the next touch always wakes it, even when the phone wrongly says it is still on
+for(const n of['touchend','pointerup','click','keydown'])addEventListener(n,()=>{if(document.hidden)return;const w=away;away=false;each(c=>{if(w&&c.state==='running')quietly(c.suspend().then(()=>c.resume()));else if(c.state!=='running')quietly(c.resume())})},{capture:true,passive:true});
+// spoken lines that were played a while ago are released, so the phone never runs out of sound memory
+let ready=false;const fixed=new Set();window.townTrim=m=>{if(!ready){for(const k of m.keys())fixed.add(k);return}const o=[...m.keys()].filter(k=>!fixed.has(k));while(o.length>8)m.get(o.shift()).clear()};
 // use the fast graphics chip when a laptop has two
 const gc=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){return gc.call(this,t,/webgl/.test(t)?Object.assign({},o,{powerPreference:'high-performance'}):o)};
-const cfg={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":18700460,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4},engine=new Engine(cfg),L=document.getElementById('load'),M=document.getElementById('msg'),B=document.querySelector('#bar i');
+const cfg={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":18700604,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4},engine=new Engine(cfg),L=document.getElementById('load'),M=document.getElementById('msg'),B=document.querySelector('#bar i');
 // ask the browser to keep her progress even when space runs low
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 const missing=Engine.getMissingFeatures({threads:false});
 if(missing.length)M.innerHTML='This browser cannot show 3D games.<br>Please open this link in Chrome or Safari.<br><small style="font-weight:400">'+missing.join(', ')+'</small>';
-else engine.startGame({onProgress(a,b){if(b>0)B.style.width=Math.min(100,a/b*100)+'%'}}).then(()=>L.remove(),e=>{M.textContent='The game could not start: '+(e.message||e)});
+else engine.startGame({onProgress(a,b){if(b>0)B.style.width=Math.min(100,a/b*100)+'%'}}).then(()=>{L.remove();ready=true},e=>{M.textContent='The game could not start: '+(e.message||e)});
 // space the phone keeps for its camera, status bar and home bar
 const PR=document.getElementById('probe'),SH=document.getElementById('sheet');
 window.townSafe=()=>{const c=getComputedStyle(PR),r=devicePixelRatio;return[c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].map(x=>parseFloat(x)*r).join(',')};
