@@ -42,7 +42,7 @@ for(const n of['touchend','pointerup','click','keydown'])addEventListener(n,()=>
 let ready=false;const fixed=new Set();window.townTrim=m=>{if(!ready){for(const k of m.keys())fixed.add(k);return}const o=[...m.keys()].filter(k=>!fixed.has(k));while(o.length>8)m.get(o.shift()).clear()};
 // use the fast graphics chip when a laptop has two
 const gc=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){return gc.call(this,t,/webgl/.test(t)?Object.assign({},o,{powerPreference:'high-performance'}):o)};
-const cfg={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":18700604,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4},engine=new Engine(cfg),L=document.getElementById('load'),M=document.getElementById('msg'),B=document.querySelector('#bar i');
+const cfg={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":18701276,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4},engine=new Engine(cfg),L=document.getElementById('load'),M=document.getElementById('msg'),B=document.querySelector('#bar i');
 // ask the browser to keep her progress even when space runs low
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 const missing=Engine.getMissingFeatures({threads:false});
